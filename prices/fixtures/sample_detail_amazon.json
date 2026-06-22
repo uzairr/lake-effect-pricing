@@ -1,0 +1,17 @@
+{
+  "product_results": {
+    "title": "Ashley Furniture Lyndeboro Oversized Accent Ottoman",
+    "asin": "1020108",
+    "link": "https://www.amazon.com/dp/1020108",
+    "price": {
+      "value": 429.99,
+      "raw": "$429.99"
+    },
+    "description": "Oversized accent ottoman from the Lyndeboro collection.",
+    "main_image": "https://m.media-amazon.com/images/I/sample.jpg",
+    "availability": "In Stock"
+  },
+  "product_details": {
+    "model_number": "M249-AC"
+  }
+}

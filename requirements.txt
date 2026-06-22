@@ -1,0 +1,29 @@
+# Django
+django==5.2.*
+django-environ==0.12.*
+django-extensions==4.1.*
+
+# Database
+psycopg2-binary==2.9.*
+pgvector==0.4.*
+
+# Celery
+celery==5.4.*
+redis==5.2.*
+django-celery-beat==2.8.*
+django-celery-results==2.6.*
+
+# Scraping
+scrapfly-sdk==0.8.*
+beautifulsoup4==4.13.*
+lxml==5.3.*
+
+# Matching
+rapidfuzz==3.12.*
+sentence-transformers==3.4.*
+torch==2.6.*
+numpy==2.2.*
+
+# Utilities
+python-dotenv==1.1.*
+requests==2.32.*

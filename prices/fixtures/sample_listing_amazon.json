@@ -1,0 +1,34 @@
+{
+  "organic_results": [
+    {
+      "position": 1,
+      "title": "Ashley Furniture Lyndeboro Oversized Accent Ottoman",
+      "asin": "1020108",
+      "link": "https://www.amazon.com/dp/B0TEST1020",
+      "price": {
+        "value": 429.99,
+        "raw": "$429.99"
+      }
+    },
+    {
+      "position": 2,
+      "title": "Ashley Neira Storage Ottoman",
+      "asin": "B0TEST2720",
+      "link": "https://www.amazon.com/dp/B0TEST2720",
+      "price": {
+        "value": 259.99,
+        "raw": "$259.99"
+      }
+    },
+    {
+      "position": 3,
+      "title": "Ashley Pitkin Oversized Accent Ottoman",
+      "asin": "B0TEST3492",
+      "link": "https://www.amazon.com/dp/B0TEST3492",
+      "price": {
+        "value": 349.99,
+        "raw": "$349.99"
+      }
+    }
+  ]
+}
