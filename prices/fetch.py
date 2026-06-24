@@ -18,7 +18,7 @@ ListingPayload = str | dict | PageExtraction
 
 WAYFAIR_BLOCK_ATTEMPTS = 3
 WAYFAIR_BLOCK_RETRY_WAIT_SECONDS = 60
-WAYFAIR_DETAIL_DELAY_SECONDS = 45
+WAYFAIR_DETAIL_DELAY_SECONDS = 60
 
 _wayfair_client: WayfairScrapflyClient | None = None
 
@@ -116,7 +116,7 @@ def fetch_listing(site: CompetitorSite, product: ClientProduct) -> ListingFetchR
             payload=payload,
             api_cost=result.api_cost,
             search_url=search_url,
-            source='scrapfly',
+            source='scrapingbee',
         )
 
     scrape_options = SITE_SCRAPE_OPTIONS.get(site.name, {})

@@ -1,9 +1,7 @@
 from prices.parsers.generic_html import ConfiguredHtmlParser
 from prices.scrapers.extraction import PageExtraction
-from prices.scrapers.wayfair.parser import (
-    WayfairHtmlParser,
-    is_wayfair_blocked,
-)
+from prices.scrapers.wayfair.block_detection import is_wayfair_blocked
+from prices.scrapers.wayfair.parser import WayfairHtmlParser
 
 _parser = WayfairHtmlParser()
 

@@ -65,7 +65,7 @@ def run_with_evaluations(
     confirmed = []
     evaluations: list[dict] = []
     cosine_threshold = gate_semantic.threshold_from_site_setting(semantic_threshold)
-    client_embedding = gate_semantic.embed_product(client_product)
+    client_vector = gate_semantic.client_embedding(client_product)
 
     for candidate in candidates:
         identifiers = all_identifiers(candidate)
@@ -89,7 +89,7 @@ def run_with_evaluations(
             confirmed.append({**candidate, 'gate': 'sku', 'confidence': 1.0})
             continue
 
-        semantic_score = gate_semantic.score_candidate(client_embedding, candidate)
+        semantic_score = gate_semantic.score_candidate(client_vector, candidate)
         matched = semantic_score >= cosine_threshold
         evaluations.append(
             _evaluation_for_candidate(

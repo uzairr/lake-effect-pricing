@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lake Effect Furniture</title>
+    <style>
+      :root {
+        --bg: #fafafa;
+        --surface: #ffffff;
+        --text: #171717;
+        --muted: #737373;
+        --border: #e5e5e5;
+        --accent: #171717;
+        --good: #16a34a;
+        --warn: #ca8a04;
+        --bad: #dc2626;
+        --radius: 6px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--text);
+        background: var(--bg);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .wrap {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 48px 24px 64px;
+      }
+
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 24px;
+        margin-bottom: 40px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 500;
+        letter-spacing: -0.02em;
+      }
+
+      .meta {
+        color: var(--muted);
+        font-size: 13px;
+        margin-top: 4px;
+      }
+
+      .legend {
+        display: flex;
+        gap: 16px;
+        flex-wrap: wrap;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .legend span {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+
+      .dot--good { background: var(--good); }
+      .dot--warn { background: var(--warn); }
+      .dot--bad { background: var(--bad); }
+      .dot--neutral { background: var(--border); }
+
+      .filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px 16px;
+        align-items: flex-end;
+        padding-bottom: 24px;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 0;
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .field label {
+        font-size: 11px;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+      }
+
+      select,
+      input[type="number"] {
+        appearance: none;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--surface);
+        color: var(--text);
+        font: inherit;
+        font-size: 13px;
+        padding: 8px 12px;
+        min-width: 0;
+      }
+
+      select {
+        padding-right: 28px;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23737373' d='M3 4.5 6 7.5 9 4.5'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 10px center;
+      }
+
+      select:focus,
+      input:focus {
+        outline: none;
+        border-color: var(--text);
+      }
+
+      .field--site { min-width: 160px; }
+      .field--provider { min-width: 140px; }
+      .field--gate { min-width: 120px; }
+      .field--size { width: 72px; }
+
+      .checkbox {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 0;
+        font-size: 13px;
+        color: var(--text);
+        cursor: pointer;
+        user-select: none;
+      }
+
+      .checkbox input {
+        width: 14px;
+        height: 14px;
+        margin: 0;
+        accent-color: var(--accent);
+      }
+
+      .actions {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        margin-left: auto;
+      }
+
+      button,
+      .link-reset {
+        font: inherit;
+        font-size: 13px;
+        border: none;
+        background: none;
+        cursor: pointer;
+        padding: 8px 0;
+      }
+
+      button {
+        color: var(--surface);
+        background: var(--accent);
+        border-radius: var(--radius);
+        padding: 8px 16px;
+      }
+
+      button:hover {
+        opacity: 0.88;
+      }
+
+      .link-reset {
+        color: var(--muted);
+        text-decoration: none;
+      }
+
+      .link-reset:hover {
+        color: var(--text);
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+        margin-top: 0;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+
+      thead th {
+        position: sticky;
+        top: 0;
+        background: var(--bg);
+        text-align: left;
+        font-size: 11px;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+        padding: 16px 12px 12px 0;
+        border-bottom: 1px solid var(--border);
+        white-space: nowrap;
+      }
+
+      thead th:first-child {
+        padding-left: 0;
+      }
+
+      thead th.num {
+        text-align: right;
+      }
+
+      tbody td {
+        padding: 16px 12px 16px 0;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+
+      tbody td:first-child {
+        padding-left: 0;
+      }
+
+      tbody td.num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+
+      tbody tr:last-child td {
+        border-bottom: none;
+      }
+
+      tbody tr:hover td {
+        background: rgba(0, 0, 0, 0.015);
+      }
+
+      .product-title {
+        color: var(--text);
+        font-weight: 450;
+      }
+
+      .product-url {
+        display: block;
+        margin-top: 2px;
+        font-size: 12px;
+        color: var(--muted);
+        max-width: 360px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .site {
+        color: var(--text);
+        white-space: nowrap;
+      }
+
+      .provider {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .status {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+        font-size: 13px;
+      }
+
+      .status-unmatched { color: var(--muted); }
+      .status-fresh { color: var(--good); }
+      .status-stale { color: var(--warn); }
+
+      .gate {
+        color: var(--muted);
+        font-size: 12px;
+        text-transform: lowercase;
+      }
+
+      .mono {
+        font-variant-numeric: tabular-nums;
+      }
+
+      .tone-neutral { color: var(--muted); }
+      .tone-good { color: var(--good); }
+      .tone-warn { color: var(--warn); }
+      .tone-bad { color: var(--bad); }
+
+      .empty {
+        text-align: center;
+        color: var(--muted);
+        padding: 64px 24px;
+      }
+
+      footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-top: 32px;
+        padding-top: 24px;
+        border-top: 1px solid var(--border);
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .pager {
+        display: flex;
+        gap: 8px;
+      }
+
+      .pager a,
+      .pager span {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: var(--radius);
+        text-decoration: none;
+        font-size: 13px;
+        color: var(--text);
+        border: 1px solid var(--border);
+        background: var(--surface);
+      }
+
+      .pager span.disabled {
+        color: var(--muted);
+        opacity: 0.5;
+        cursor: default;
+      }
+
+      .pager a:hover {
+        border-color: var(--text);
+      }
+
+      @media (max-width: 768px) {
+        .wrap {
+          padding: 32px 16px 48px;
+        }
+
+        header {
+          flex-direction: column;
+          margin-bottom: 32px;
+        }
+
+        .actions {
+          margin-left: 0;
+          width: 100%;
+        }
+
+        button {
+          flex: 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div>
+          <h1>Lake Effect Furniture</h1>
+          <p class="meta">{{ page_obj.paginator.count }} results</p>
+        </div>
+        <div class="legend" aria-label="Price difference legend">
+          <span><i class="dot dot--good"></i> ≤{{ diff_thresholds.green_max_pct }}%</span>
+          <span><i class="dot dot--warn"></i> ≤{{ diff_thresholds.yellow_max_pct }}%</span>
+          <span><i class="dot dot--bad"></i> above</span>
+        </div>
+      </header>
+
+      <form class="filters" method="get">
+        <div class="field field--site">
+          <label for="site">Site</label>
+          <select id="site" name="site">
+            <option value="" {% if not filters.site %}selected{% endif %}>All</option>
+            {% for site in sites %}
+              <option value="{{ site.id }}" {% if filters.site == site.id|stringformat:"s" %}selected{% endif %}>
+                {{ site.name }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="field field--provider">
+          <label for="provider">Provider</label>
+          <select id="provider" name="provider">
+            <option value="" {% if not filters.provider %}selected{% endif %}>All</option>
+            {% for value, label in providers %}
+              <option value="{{ value }}" {% if filters.provider == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="field field--gate">
+          <label for="gate">Match</label>
+          <select id="gate" name="gate">
+            <option value="" {% if not filters.gate %}selected{% endif %}>Any</option>
+            {% for value, label in gates %}
+              <option value="{{ value }}" {% if filters.gate == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="field field--size">
+          <label for="page_size">Per page</label>
+          <input id="page_size" type="number" min="10" max="200" name="page_size" value="{{ filters.page_size }}" />
+        </div>
+
+        <label class="checkbox">
+          <input type="checkbox" name="matched_only" value="1" {% if filters.matched_only %}checked{% endif %} />
+          Matched only
+        </label>
+
+        <div class="actions">
+          <button type="submit">Apply</button>
+          <a class="link-reset" href="{% url 'scraped-products' %}">Reset</a>
+        </div>
+      </form>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Site</th>
+              <th>Product</th>
+              <th>Status</th>
+              <th>Model number</th>
+              <th class="num">Your price</th>
+              <th class="num">Their price</th>
+              <th class="num">Diff</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in rows %}
+              <tr>
+                <td>
+                  <div class="site">{{ r.site_name }}</div>
+                  <div class="provider">{{ r.site_provider }}</div>
+                </td>
+                <td>
+                  <div class="product-title">{{ r.title }}</div>
+                  <span class="product-url">{{ r.url }}</span>
+                  {% if r.sku %}
+                    <span class="product-url mono">{{ r.sku }}</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <span class="status {{ r.match_status_class }}">
+                    <i class="dot {% if r.match_status_class == 'status-fresh' %}dot--good{% elif r.match_status_class == 'status-stale' %}dot--warn{% else %}dot--neutral{% endif %}"></i>
+                    {% if r.match_id %}
+                      {% if r.match_is_fresh %}Matched{% else %}Stale{% endif %}
+                    {% else %}
+                      Unmatched
+                    {% endif %}
+                  </span>
+                  {% if r.match_gate %}
+                    <div class="gate">{{ r.match_gate }}</div>
+                  {% endif %}
+                </td>
+                <td class="mono">
+                  {% if r.match_client_model %}{{ r.match_client_model }}{% else %}—{% endif %}
+                </td>
+                <td class="num mono">
+                  {% if r.match_client_price %}${{ r.match_client_price }}{% else %}—{% endif %}
+                </td>
+                <td class="num mono">
+                  {% if r.match_competitor_price %}
+                    ${{ r.match_competitor_price }}
+                  {% elif r.latest_price %}
+                    ${{ r.latest_price }}
+                  {% else %}
+                    —
+                  {% endif %}
+                </td>
+                <td class="num mono {{ r.match_diff_tone }}">
+                  {% if r.match_diff_pct is not None %}
+                    {{ r.match_diff_pct|floatformat:1 }}%
+                  {% else %}
+                    —
+                  {% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="7" class="empty">No products match these filters.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <footer>
+        <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        <nav class="pager" aria-label="Pagination">
+          {% if page_obj.has_previous %}
+            <a href="?{% for k,v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v|urlencode }}&{% endif %}{% endfor %}page={{ page_obj.previous_page_number }}">Previous</a>
+          {% else %}
+            <span class="disabled">Previous</span>
+          {% endif %}
+          {% if page_obj.has_next %}
+            <a href="?{% for k,v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v|urlencode }}&{% endif %}{% endfor %}page={{ page_obj.next_page_number }}">Next</a>
+          {% else %}
+            <span class="disabled">Next</span>
+          {% endif %}
+        </nav>
+      </footer>
+    </div>
+  </body>
+</html>

@@ -1,97 +1,61 @@
 {
-  "description": "10 Tempur-pedic pilot products for Wayfair scraper validation — LuxeBreeze and ProBreeze mattresses across size variants.",
+  "description": "20 pilot products for Wayfair scraper validation — 10 Tempur-pedic and 10 Stearns & Foster across mattress collections, foundations, and accessories.",
   "models": [
-    "10238231",
-    "10238232",
-    "10238251",
-    "10238261",
-    "10238262",
-    "10241231",
     "10241232",
     "10241251",
     "10241261",
-    "10241262"
+    "10241262",
+    "53001330",
+    "53008831"
   ],
   "products": [
     {
-      "model": "10238231",
-      "manufacturer": "Tempur-pedic",
-      "short_description": "Tempur-LuxeBreeze\u00ae Medium Hybrid Twin XL",
-      "color": "",
-      "collection": "TEMPUR-Breeze\u00ae",
-      "price": "5199.00"
-    },
-    {
-      "model": "10238232",
-      "manufacturer": "Tempur-pedic",
-      "short_description": "Tempur-LuxeBreeze\u00ae Medium Hybrid Split Cal King",
-      "color": "",
-      "collection": "TEMPUR-Breeze\u00ae",
-      "price": "5199.00"
-    },
-    {
-      "model": "10238251",
-      "manufacturer": "Tempur-pedic",
-      "short_description": "Tempur-LuxeBreeze\u00ae Medium Hybrid Queen",
-      "color": "",
-      "collection": "TEMPUR-Breeze\u00ae",
-      "price": "5699.00"
-    },
-    {
-      "model": "10238261",
-      "manufacturer": "Tempur-pedic",
-      "short_description": "Tempur-LuxeBreeze\u00ae Medium Hybrid King",
-      "color": "",
-      "collection": "TEMPUR-Breeze\u00ae",
-      "price": "6399.00"
-    },
-    {
-      "model": "10238262",
-      "manufacturer": "Tempur-pedic",
-      "short_description": "Tempur-LuxeBreeze\u00ae Medium Hybrid Cal King",
-      "color": "",
-      "collection": "TEMPUR-Breeze\u00ae",
-      "price": "6399.00"
-    },
-    {
-      "model": "10241231",
-      "manufacturer": "Tempur-pedic",
-      "short_description": "Tempur-ProBreeze\u00ae Medium Twin XL",
-      "color": "",
-      "collection": "TEMPUR-Breeze\u00ae",
-      "price": "3899.00"
-    },
-    {
       "model": "10241232",
       "manufacturer": "Tempur-pedic",
-      "short_description": "Tempur-ProBreeze\u00ae Medium Split Cal King",
+      "short_description": "Tempur-ProBreeze® Medium Split Cal King",
       "color": "",
-      "collection": "TEMPUR-Breeze\u00ae",
+      "collection": "TEMPUR-Breeze®",
       "price": "3899.00"
     },
     {
       "model": "10241251",
       "manufacturer": "Tempur-pedic",
-      "short_description": "Tempur-ProBreeze\u00ae Medium Queen",
+      "short_description": "Tempur-ProBreeze® Medium Queen",
       "color": "",
-      "collection": "TEMPUR-Breeze\u00ae",
+      "collection": "TEMPUR-Breeze®",
       "price": "4399.00"
     },
     {
       "model": "10241261",
       "manufacturer": "Tempur-pedic",
-      "short_description": "Tempur-ProBreeze\u00ae Medium King",
+      "short_description": "Tempur-ProBreeze® Medium King",
       "color": "",
-      "collection": "TEMPUR-Breeze\u00ae",
+      "collection": "TEMPUR-Breeze®",
       "price": "5099.00"
     },
     {
       "model": "10241262",
       "manufacturer": "Tempur-pedic",
-      "short_description": "Tempur-ProBreeze\u00ae Medium Cal King",
+      "short_description": "Tempur-ProBreeze® Medium Cal King",
       "color": "",
-      "collection": "TEMPUR-Breeze\u00ae",
+      "collection": "TEMPUR-Breeze®",
       "price": "5099.00"
+    },
+    {
+      "model": "53001330",
+      "manufacturer": "Stearns & Foster",
+      "short_description": "Studio Medium Tight Top Twin",
+      "color": "",
+      "collection": "Studio",
+      "price": "1699.00"
+    },
+    {
+      "model": "53008831",
+      "manufacturer": "Stearns & Foster",
+      "short_description": "Estate Soft Tight Top Twin Long",
+      "color": "",
+      "collection": "Estate",
+      "price": "2299.00"
     }
   ]
 }

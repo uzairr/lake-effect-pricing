@@ -7,6 +7,19 @@ from matching.models import MatchPair
 from prices.models import PriceRecord, ScrapedProduct
 
 DEFAULT_TTL_HOURS = 24
+URL_MAX_LENGTH = 2000
+
+
+def _storage_url(site, url: str) -> str:
+    """Normalize competitor URLs before persistence."""
+    cleaned = (url or '').strip()
+    if not cleaned:
+        return cleaned
+    if getattr(site, 'name', '') == 'wayfair.com' or 'wayfair.com' in cleaned.lower():
+        from prices.scrapers.wayfair.urls import canonical_wayfair_url
+
+        cleaned = canonical_wayfair_url(cleaned)
+    return cleaned[:URL_MAX_LENGTH]
 
 
 def match_is_fresh(client_product, site, competitor_url: str) -> bool:
@@ -22,15 +35,22 @@ def match_is_fresh(client_product, site, competitor_url: str) -> bool:
     return not pair.is_stale and pair.ttl_expires_at > timezone.now()
 
 
-def write_match(client_product, site, detail: dict, match: dict) -> MatchPair:
+def write_match(
+    client_product,
+    site,
+    detail: dict,
+    match: dict,
+    *,
+    scraped_at=None,
+) -> MatchPair:
     """
     Persist a confirmed match to the database.
     Creates or updates ScrapedProduct and MatchPair; appends a PriceRecord snapshot.
     """
-    now = timezone.now()
+    now = scraped_at or timezone.now()
     ttl = now + timedelta(hours=DEFAULT_TTL_HOURS)
 
-    url = detail['url']
+    url = _storage_url(site, detail['url'])
     if not url:
         raise ValueError('detail dict must include a url')
 

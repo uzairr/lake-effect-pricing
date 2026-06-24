@@ -25,7 +25,8 @@ SITE_SCRAPE_OPTIONS: dict[str, dict] = {
         'auto_scroll': True,
     },
     'wayfair.com': {
-        'rendering_wait': 5000,
+        # Milliseconds — page load wait after navigation (Cloud Browser + Playwright).
+        'rendering_wait': 8000,
         'auto_scroll': True,
     },
 }

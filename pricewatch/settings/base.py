@@ -123,11 +123,17 @@ SCRAPER_PILOT_ONLY = env.bool('SCRAPER_PILOT_ONLY', default=True)
 SCRAPER_BEAT_ENABLED = env.bool('SCRAPER_BEAT_ENABLED', default=False)
 SCRAPER_BATCH_SIZE = env.int('SCRAPER_BATCH_SIZE', default=100)
 
-# Scrapfly (8 competitor sites — not Amazon)
+# Scrapfly (7 competitor sites — not Amazon, not Wayfair)
 SCRAPFLY_API_KEY = env('SCRAPFLY_API_KEY', default='')
+
+# ScrapingBee (wayfair.com)
+SCRAPINGBEE_API_KEY = env('SCRAPINGBEE_API_KEY', default='')
 
 # SerpAPI (amazon.com only)
 SERPAPI_API_KEY = env('SERPAPI_API_KEY', default='')
+
+# Hugging Face (EmbeddingGemma — accept Gemma license on HF before first download)
+HF_TOKEN = env('HF_TOKEN', default='')
 
 # Redis
 REDIS_URL = env('REDIS_URL', default='redis://localhost:6379/0')

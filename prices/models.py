@@ -7,7 +7,7 @@ class ScrapedProduct(models.Model):
         on_delete=models.CASCADE,
         related_name='scraped_products',
     )
-    url = models.URLField()
+    url = models.URLField(max_length=2000)
     title = models.CharField(max_length=500)
     sku = models.CharField(max_length=100, blank=True)
     raw_html_hash = models.CharField(max_length=64, blank=True)

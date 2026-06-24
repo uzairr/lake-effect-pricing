@@ -32,22 +32,35 @@ def fetch_page_result(
     url: str,
     render_js: bool = False,
     use_asp: bool = False,
-    rendering_wait: int = 0,
+    rendering_wait: int | None = 0,
     auto_scroll: bool = False,
+    *,
+    proxy_pool: str | None = None,
+    session: str | None = None,
+    wait_for_selector: str | None = None,
 ) -> FetchResult:
     """
-    Fetch a URL via Scrapfly. Returns content and response metadata.
+    Fetch a URL via Scrapfly Web Scraping API. Returns content and response metadata.
     Logs X-Scrapfly-Api-Cost when present.
     """
-    config = ScrapeConfig(
-        url=url,
-        render_js=render_js,
-        asp=use_asp,
-        country='US',
-        retry=False,
-        rendering_wait=rendering_wait,
-        auto_scroll=auto_scroll,
-    )
+    config_kwargs: dict = {
+        'url': url,
+        'render_js': render_js,
+        'asp': use_asp,
+        'country': 'US',
+        'retry': False,
+        'auto_scroll': auto_scroll,
+    }
+    if rendering_wait:
+        config_kwargs['rendering_wait'] = rendering_wait
+    if proxy_pool:
+        config_kwargs['proxy_pool'] = proxy_pool
+    if session:
+        config_kwargs['session'] = session
+    if wait_for_selector:
+        config_kwargs['wait_for_selector'] = wait_for_selector
+
+    config = ScrapeConfig(**config_kwargs)
     result = get_client().scrape(config)
     api_cost = result.cost
     status_code = result.status_code

@@ -4,6 +4,7 @@ from django.test import TestCase
 
 from catalog.models import ClientProduct
 from competitors.models import CompetitorSite
+from matching.embedding import EMBEDDING_DIMENSIONS
 from prices.pipeline import scrape_site_for_product
 
 
@@ -21,7 +22,7 @@ class PipelineDryRunTests(TestCase):
             short_description='Lyndeboro Oversized Accent Ottoman',
             price=Decimal('426.00'),
             collection='Ottoman',
-            embedding=[1.0] + [0.0] * 383,
+            embedding=[1.0] + [0.0] * (EMBEDDING_DIMENSIONS - 1),
         )
 
     def test_dry_run_amazon_listing_and_detail(self):

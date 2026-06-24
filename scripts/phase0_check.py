@@ -17,6 +17,7 @@ from django.db import connection
 
 SCRAPFLY_PLACEHOLDER = 'your-scrapfly-api-key-here'
 SERPAPI_PLACEHOLDER = 'your-serpapi-api-key-here'
+HF_TOKEN_PLACEHOLDER = 'your-huggingface-token-here'
 
 
 def check_pgvector():
@@ -31,7 +32,7 @@ def _key_status(key: str, placeholder: str) -> tuple[str, str]:
     """Return (detail, status) where status is pass | pending."""
     if key and key != placeholder:
         return f'{key[:8]}...', 'pass'
-    return '(not set - add before that scraper phase)', 'pending'
+    return '(not set)', 'pending'
 
 
 def main():
@@ -68,13 +69,35 @@ def main():
     except Exception as e:
         required.append(('Django migrations', False, str(e)))
 
+    hf_token = getattr(settings, 'HF_TOKEN', '') or os.environ.get('HF_TOKEN', '')
+    hf_detail, hf_status = _key_status(hf_token, HF_TOKEN_PLACEHOLDER)
+    required.append(('HF_TOKEN', hf_status == 'pass', hf_detail))
+
     try:
-        from sentence_transformers import SentenceTransformer
-        m = SentenceTransformer('all-MiniLM-L6-v2')
-        v = m.encode('smoke test')
-        required.append(('sentence-transformers', len(v) == 384, f'embedding_dim={len(v)}'))
+        from matching import embedding
+
+        embedding.reset_encoder()
+        document_vector = embedding.embed_document('smoke test catalog product')
+        query_vector = embedding.embed_query('smoke test competitor listing')
+        doc_ok = len(document_vector) == embedding.EMBEDDING_DIMENSIONS
+        query_ok = len(query_vector) == embedding.EMBEDDING_DIMENSIONS
+        required.append(
+            (
+                'EmbeddingGemma',
+                doc_ok and query_ok,
+                (
+                    f'model={embedding.MODEL_NAME}, '
+                    f'document_dim={len(document_vector)}, '
+                    f'query_dim={len(query_vector)}'
+                ),
+            )
+        )
     except Exception as e:
-        required.append(('sentence-transformers', False, str(e)))
+        required.append(('EmbeddingGemma', False, str(e)))
+    finally:
+        from matching import embedding as embedding_module
+
+        embedding_module.reset_encoder()
 
     scrapfly_detail, scrapfly_status = _key_status(
         getattr(settings, 'SCRAPFLY_API_KEY', '') or os.environ.get('SCRAPFLY_API_KEY', ''),
@@ -106,7 +129,7 @@ def main():
 
     print('=' * 60)
     if required_ok:
-        print('OVERALL: READY (Phases 1–3). Set Scrapfly key before Phase 4; SerpAPI before Amazon.')
+        print('OVERALL: READY. Run generate_embeddings before semantic matching.')
         return 0
     print('OVERALL: BLOCKERS FOUND (fix required checks above)')
     return 1

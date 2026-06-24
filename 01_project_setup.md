@@ -20,7 +20,7 @@ Competitive Pricing Analysis System (CPMS) for Lake Effect Furniture & Mattress.
 | Scraping API | Scrapfly (8 competitor sites) + SerpAPI (amazon.com) |
 | HTML parsing | BeautifulSoup4 + lxml |
 | Fuzzy matching | RapidFuzz |
-| Semantic embeddings | sentence-transformers (`all-MiniLM-L6-v2`) |
+| Semantic embeddings | sentence-transformers (`google/embeddinggemma-300m`, 768-dim) |
 | Vector search | pgvector (cosine similarity via Django ORM) |
 | Frontend | React (separate repo, consumes DRF API) |
 | Python version | 3.11+ |
@@ -116,6 +116,9 @@ SCRAPFLY_API_KEY=your-scrapfly-api-key-here
 # SerpAPI (amazon.com only)
 SERPAPI_API_KEY=your-serpapi-api-key-here
 
+# Hugging Face (EmbeddingGemma — accept Gemma license on HF before first download)
+HF_TOKEN=your-huggingface-token-here
+
 # Celery
 CELERY_BROKER_URL=redis://localhost:6379/0
 CELERY_RESULT_BACKEND=redis://localhost:6379/1
@@ -198,7 +201,7 @@ class ClientProduct(models.Model):
     brand           = models.CharField(max_length=200)
     category        = models.CharField(max_length=200)
     price           = models.DecimalField(max_digits=10, decimal_places=2)
-    embedding       = VectorField(dimensions=384, null=True)  # all-MiniLM-L6-v2 output
+    embedding       = VectorField(dimensions=768, null=True)  # EmbeddingGemma output
     created_at      = models.DateTimeField(auto_now_add=True)
     updated_at      = models.DateTimeField(auto_now=True)
 
@@ -321,7 +324,7 @@ python manage.py runserver
 - No server/deployment config in scope
 - Scrapfly for 8 competitor sites; SerpAPI for amazon.com — no Playwright, Selenium, or local browsers
 - `render_js=False` by default on Scrapfly calls; enabled per-site only when needed
-- pgvector embedding dimensions fixed at 384 (matches `all-MiniLM-L6-v2`)
+- pgvector embedding dimensions fixed at 768 (matches `google/embeddinggemma-300m`)
 - Embeddings are pre-generated at catalog import time, not at query time
 - All Celery tasks are idempotent — safe to retry on failure
 - Match confidence is always persisted alongside the matched pair for dashboard transparency

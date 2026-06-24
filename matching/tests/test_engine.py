@@ -5,7 +5,10 @@ from django.test import SimpleTestCase, TestCase
 
 from catalog.models import ClientProduct
 from matching import engine
+from matching import embedding
 from matching.gates import gate_semantic, gate_sku
+
+EMBEDDING_DIM = embedding.EMBEDDING_DIMENSIONS
 
 
 class GateSkuTests(SimpleTestCase):
@@ -36,12 +39,68 @@ class GateSkuTests(SimpleTestCase):
 
 class GateSemanticTests(SimpleTestCase):
     def test_cosine_similarity_identical_vectors(self):
-        vector = [1.0] + [0.0] * 383
+        vector = [1.0] + [0.0] * (EMBEDDING_DIM - 1)
         similarity = gate_semantic.cosine_similarity(vector, vector)
         self.assertAlmostEqual(similarity, 1.0)
 
     def test_threshold_from_site_setting(self):
         self.assertEqual(gate_semantic.threshold_from_site_setting(82), 0.82)
+
+    def test_client_embedding_prefers_stored_pgvector(self):
+        stored = [1.0] + [0.0] * (EMBEDDING_DIM - 1)
+        product = ClientProduct(embedding=stored)
+
+        with patch('matching.gates.gate_semantic.embed_product') as embed_product:
+            result = gate_semantic.client_embedding(product)
+
+        embed_product.assert_not_called()
+        self.assertEqual(result, stored)
+
+    def test_client_embedding_falls_back_when_missing(self):
+        product = ClientProduct(
+            manufacturer='Ashley',
+            model='1020108',
+            short_description='Lyndeboro Oversized Accent Ottoman',
+            embedding=None,
+        )
+        fallback = [0.5] + [0.0] * (EMBEDDING_DIM - 1)
+
+        with patch(
+            'matching.gates.gate_semantic.embed_product',
+            return_value=fallback,
+        ) as embed_product:
+            result = gate_semantic.client_embedding(product)
+
+        embed_product.assert_called_once_with(product)
+        self.assertEqual(result, fallback)
+
+    @patch('matching.gates.gate_semantic.embedding.embed_query', return_value=[0.5] + [0.0] * (EMBEDDING_DIM - 1))
+    def test_score_candidate_uses_query_embedding(self, mock_embed_query):
+        client_vector = [1.0] + [0.0] * (EMBEDDING_DIM - 1)
+        candidate = {
+            'title': 'Lyndeboro Oversized Accent Ottoman',
+            'manufacturer': 'Ashley',
+            'url': 'https://example.com/product',
+        }
+
+        score = gate_semantic.score_candidate(client_vector, candidate)
+
+        mock_embed_query.assert_called_once()
+        self.assertGreater(score, 0.0)
+
+    @patch('matching.gates.gate_semantic.embedding.embed_document', return_value=[0.4] + [0.0] * (EMBEDDING_DIM - 1))
+    def test_embed_product_uses_document_embedding(self, mock_embed_document):
+        product = ClientProduct(
+            manufacturer='Ashley',
+            model='1020108',
+            short_description='Lyndeboro Oversized Accent Ottoman',
+            collection='Lyndeboro',
+        )
+
+        result = gate_semantic.embed_product(product)
+
+        mock_embed_document.assert_called_once()
+        self.assertEqual(len(result), EMBEDDING_DIM)
 
 
 class EngineTests(TestCase):
@@ -53,7 +112,7 @@ class EngineTests(TestCase):
             manufacturer='Ashley',
             collection='Lyndeboro',
             price=Decimal('426.00'),
-            embedding=[1.0] + [0.0] * 383,
+            embedding=[1.0] + [0.0] * (EMBEDDING_DIM - 1),
         )
 
     def test_exact_model_hit_skips_semantic(self):

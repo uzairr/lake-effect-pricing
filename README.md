@@ -20,7 +20,8 @@ pip install -r requirements.txt
 
 # 3. Environment
 copy .env.example .env
-# Edit .env with your PostgreSQL password and Scrapfly API key
+# Edit .env: PostgreSQL credentials, Scrapfly/SerpAPI keys, and HF_TOKEN
+# Accept the Gemma license at https://huggingface.co/google/embeddinggemma-300m before first embed
 
 # 4. Create database and enable pgvector
 psql -U postgres -c "CREATE DATABASE pricewatch_db;"
@@ -50,6 +51,19 @@ python manage.py runserver
 | `intelligence` | Price diffs and alerts |
 | `dashboard` | Health check and future API endpoints |
 | `accounts` | Auth placeholder (Django default User) |
+
+## Embeddings
+
+Catalog semantic matching uses **EmbeddingGemma** (`google/embeddinggemma-300m`, 768-dim vectors) via local Sentence Transformers.
+
+```powershell
+# After migrate — embed pilot SKUs first, then full catalog
+python manage.py generate_embeddings --pilot-only --force
+python manage.py generate_embeddings --force
+
+# Verify environment (includes EmbeddingGemma smoke test)
+python scripts/phase0_check.py
+```
 
 ## Health check
 

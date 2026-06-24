@@ -87,6 +87,8 @@ SITE_DEFINITIONS = [
         'render_js': True,
         'use_asp': True,
         'credits_per_req': 10,
+        # Wayfair titles use heavy marketing language; lower semantic cutoff than default.
+        'fuzzy_threshold': 72,
     },
     {
         'name': 'amazon.com',
@@ -129,7 +131,7 @@ class Command(BaseCommand):
 
             defaults = {
                 **site_data,
-                'fuzzy_threshold': 82,
+                'fuzzy_threshold': site_data.get('fuzzy_threshold', 82),
                 'is_active': is_active,
             }
 

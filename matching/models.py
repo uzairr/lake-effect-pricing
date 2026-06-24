@@ -18,7 +18,7 @@ class MatchPair(models.Model):
         on_delete=models.CASCADE,
         related_name='match_pairs',
     )
-    competitor_url = models.URLField()
+    competitor_url = models.URLField(max_length=2000)
     competitor_title = models.CharField(max_length=500)
     competitor_price = models.DecimalField(max_digits=10, decimal_places=2)
     matched_via = models.CharField(max_length=20, choices=GATE_CHOICES)

@@ -16,7 +16,7 @@ from prices.scrape_log import append_detail_result, append_entry, finalize_log, 
 PILOT_FIXTURE_PATH = Path(__file__).resolve().parents[3] / 'catalog' / 'fixtures' / 'pilot_products.json'
 FETCH_DELAY_SECONDS = 2
 SITE_FETCH_DELAY_SECONDS = {
-    'wayfair.com': 60,
+    'wayfair.com': 120,
     'sofasandsectionals.com': 5,
 }
 

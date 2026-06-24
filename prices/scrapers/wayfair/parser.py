@@ -10,6 +10,7 @@ from bs4 import BeautifulSoup
 from prices.parsers.identifiers import enrich_candidate
 from prices.parsers.utils import absolute_url, parse_price_text
 from prices.scrapers.extraction import PageExtraction
+from prices.scrapers.wayfair.block_detection import is_wayfair_blocked
 
 logger = logging.getLogger(__name__)
 
@@ -23,11 +24,6 @@ SKIP_LINK_TITLES = frozenset({
     'see price in cart',
 })
 PRICE_IN_TEXT_RE = re.compile(r'\$[\d,]+\.?\d*')
-WAYFAIR_BLOCK_MARKERS = (
-    'px-captcha',
-    'access to this page has been denied',
-)
-MIN_WAYFAIR_LISTING_BYTES = 200_000
 WAYFAIR_BASE_URL = 'https://www.wayfair.com'
 
 
@@ -427,12 +423,3 @@ class WayfairHtmlParser:
             current = current.parent
         return None
 
-
-def is_wayfair_blocked(html: str) -> bool:
-    """Detect PerimeterX / rate-limit pages that return without product listings."""
-    lowered = html.lower()
-    if any(marker in lowered for marker in WAYFAIR_BLOCK_MARKERS):
-        return True
-    if '/pdp/' not in lowered and len(html) < MIN_WAYFAIR_LISTING_BYTES:
-        return True
-    return False

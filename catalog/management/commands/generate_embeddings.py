@@ -2,14 +2,13 @@ import time
 
 from django.core.management.base import BaseCommand
 from django.db import transaction
-from sentence_transformers import SentenceTransformer
 
 from catalog.models import ClientProduct
 from catalog.pilot_scope import load_pilot_models
+from matching import embedding
 from matching.utils.preprocessor import embedding_text
 
-MODEL_NAME = 'all-MiniLM-L6-v2'
-ENCODE_BATCH_SIZE = 256
+ENCODE_BATCH_SIZE = 64
 DB_UPDATE_BATCH_SIZE = 256
 PROGRESS_INTERVAL = 5000
 
@@ -71,8 +70,11 @@ class Command(BaseCommand):
             return
 
         started = time.monotonic()
-        encoder = SentenceTransformer(MODEL_NAME)
-        self.stdout.write(f'Loaded model: {MODEL_NAME}')
+        self.stdout.write(
+            f'Loading model: {embedding.MODEL_NAME} '
+            f'({embedding.EMBEDDING_DIMENSIONS}-dim, prompt={embedding.PROMPT_DOCUMENT})'
+        )
+        embedding.get_encoder()
 
         embedded = 0
         failures = 0
@@ -96,7 +98,11 @@ class Command(BaseCommand):
                 for product in batch
             ]
             try:
-                vectors = encoder.encode(texts, batch_size=ENCODE_BATCH_SIZE, show_progress_bar=False)
+                vectors = embedding.embed_documents(
+                    texts,
+                    batch_size=ENCODE_BATCH_SIZE,
+                    show_progress_bar=False,
+                )
             except Exception as exc:
                 failures += len(batch)
                 self.stderr.write(self.style.ERROR(f'Encoding failed for batch at offset {processed}: {exc}'))
@@ -105,7 +111,7 @@ class Command(BaseCommand):
                 continue
 
             for product, vector in zip(batch, vectors):
-                product.embedding = vector.tolist()
+                product.embedding = vector
 
             try:
                 with transaction.atomic():

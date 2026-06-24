@@ -4,16 +4,24 @@ import logging
 import time
 from dataclasses import dataclass
 
+from prices.rate_limit import (
+    WAYFAIR_COOLDOWN_SECONDS_429,
+    WAYFAIR_COOLDOWN_SECONDS_BLOCK,
+    trigger_wayfair_cooldown,
+)
 from prices.scrapers.config import ScraperConfig
 from prices.scrapers.exceptions import BotBlockError, ScraperError
 from prices.scrapers.extraction import PageExtraction, extract_from_html
-from prices.scrapers.wayfair.parser import is_wayfair_blocked
-from prices.scrapfly_client import FetchResult, fetch_page_result
+from prices.scrapers.wayfair.block_detection import is_wayfair_blocked
+from prices.scrapers.wayfair.browser import fetch_wayfair_scrapingbee
+from prices.scrapers.wayfair.browser_session import reset_wayfair_browser_session
+from prices.scrapers.wayfair.urls import canonical_wayfair_url
+from prices.scrapfly_client import FetchResult
 
 logger = logging.getLogger(__name__)
 
-WAYFAIR_BLOCK_ATTEMPTS = 3
-WAYFAIR_BLOCK_RETRY_WAIT_SECONDS = 60
+WAYFAIR_BLOCK_ATTEMPTS = 2
+WAYFAIR_BLOCK_RETRY_WAIT_SECONDS = 120
 
 
 @dataclass
@@ -27,7 +35,7 @@ class WayfairFetchResult:
 
 
 class WayfairScrapflyClient:
-    """Fetch layer for Wayfair via Scrapfly with block detection and retries."""
+    """Fetch layer for Wayfair via ScrapingBee HTML API."""
 
     def __init__(self, config: ScraperConfig | None = None) -> None:
         self.config = config or ScraperConfig()
@@ -42,6 +50,10 @@ class WayfairScrapflyClient:
         rendering_wait: int = 0,
         auto_scroll: bool = False,
     ) -> WayfairFetchResult:
+        fetch_url = canonical_wayfair_url(url)
+        if fetch_url != url:
+            logger.info('Wayfair canonical url %s -> %s', url, fetch_url)
+
         last_error: Exception | None = None
 
         for block_attempt in range(WAYFAIR_BLOCK_ATTEMPTS):
@@ -54,11 +66,12 @@ class WayfairScrapflyClient:
                     block_attempt + 1,
                     WAYFAIR_BLOCK_ATTEMPTS,
                 )
+                reset_wayfair_browser_session()
                 time.sleep(wait_seconds)
 
             try:
                 result = self._fetch_with_status_retry(
-                    url,
+                    fetch_url,
                     context=context,
                     render_js=render_js,
                     use_asp=use_asp,
@@ -67,15 +80,22 @@ class WayfairScrapflyClient:
                 )
             except ScraperError as exc:
                 last_error = exc
+                if '429' in str(exc):
+                    reset_wayfair_browser_session()
+                    raise
                 if block_attempt >= WAYFAIR_BLOCK_ATTEMPTS - 1:
                     raise
+                reset_wayfair_browser_session()
                 continue
 
             if is_wayfair_blocked(result.content):
-                last_error = BotBlockError(f'Wayfair bot block on {context} (url={url})')
+                last_error = BotBlockError(f'Wayfair bot block on {context} (url={fetch_url})')
+                cooldown = WAYFAIR_COOLDOWN_SECONDS_BLOCK * (block_attempt + 1)
+                trigger_wayfair_cooldown(cooldown, reason=f'bot block on {context}')
+                reset_wayfair_browser_session()
                 logger.warning(
                     'Wayfair bot block detected url=%s context=%s attempts=%s',
-                    url,
+                    fetch_url,
                     context,
                     result.attempts,
                 )
@@ -83,7 +103,7 @@ class WayfairScrapflyClient:
 
             logger.info(
                 'Wayfair fetch success url=%s context=%s status=%s attempts=%s api_cost=%s',
-                url,
+                fetch_url,
                 context,
                 result.status_code,
                 result.attempts,
@@ -119,17 +139,18 @@ class WayfairScrapflyClient:
                 )
                 time.sleep(wait_seconds)
 
-            result = fetch_page_result(
+            result = fetch_wayfair_scrapingbee(
                 url,
-                render_js=render_js,
-                use_asp=use_asp,
+                context=context,
                 rendering_wait=rendering_wait,
                 auto_scroll=auto_scroll,
+                render_js=render_js,
+                use_asp=use_asp,
             )
             last_result = result
 
             logger.info(
-                'Scrapfly fetch url=%s context=%s status=%s api_cost=%s attempt=%s/%s',
+                'Wayfair ScrapingBee fetch url=%s context=%s status=%s api_cost=%s attempt=%s/%s',
                 url,
                 context,
                 result.status_code,
@@ -139,15 +160,37 @@ class WayfairScrapflyClient:
             )
 
             if result.status_code == 429:
-                if attempt >= self.config.max_retries - 1:
-                    raise ScraperError(f'HTTP 429 on {context} after {self.config.max_retries} attempts')
-                continue
+                trigger_wayfair_cooldown(
+                    WAYFAIR_COOLDOWN_SECONDS_429,
+                    reason=f'HTTP 429 on {context}',
+                )
+                reset_wayfair_browser_session()
+                raise ScraperError(f'HTTP 429 on {context} (url={url})')
 
             if result.status_code and result.status_code >= 400:
                 raise ScraperError(f'HTTP {result.status_code} on {context} (url={url})')
 
             if not result.content:
                 raise ScraperError(f'Empty {context} HTML (url={url})')
+
+            if is_wayfair_blocked(result.content):
+                last_result = result
+                if attempt < self.config.max_retries - 1:
+                    continue
+                extraction = extract_from_html(
+                    result.content,
+                    url=result.url or url,
+                    status_code=result.status_code or 0,
+                    attempts=attempt + 1,
+                )
+                return WayfairFetchResult(
+                    content=result.content,
+                    status_code=result.status_code,
+                    url=result.url or url,
+                    api_cost=result.api_cost,
+                    extraction=extraction,
+                    attempts=attempt + 1,
+                )
 
             extraction = extract_from_html(
                 result.content,
